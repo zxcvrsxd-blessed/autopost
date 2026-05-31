@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% if listing %}Редактировать{% else %}Новое объявление{% endif %}</h1>
+    <p>Поля категорий пока шаблонные. Для реальной выгрузки их надо сверить с Авито/Куфар.</p>
+  </div>
+</div>
+
+<form class="form" method="post" enctype="multipart/form-data">
+  <label>
+    Название
+    <input name="title" required value="{{ listing.title if listing else '' }}">
+  </label>
+
+  <label>
+    Описание
+    <textarea name="description" rows="6" required>{{ listing.description if listing else '' }}</textarea>
+  </label>
+
+  <div class="two">
+    <label>
+      Цена
+      <input name="price" type="number" min="0" required value="{{ listing.price if listing else '' }}">
+    </label>
+    <label>
+      Валюта
+      <input name="currency" value="{{ listing.currency if listing else 'RUB' }}">
+    </label>
+  </div>
+
+  <div class="two">
+    <label>
+      Город
+      <input name="city" required value="{{ listing.city if listing else '' }}">
+    </label>
+    <label>
+      Телефон
+      <input name="phone" required value="{{ listing.phone if listing else '' }}">
+    </label>
+  </div>
+
+  <label>
+    Адрес
+    <input name="address" required value="{{ listing.address if listing else '' }}">
+  </label>
+
+  <label>
+    Состояние
+    <select name="condition">
+      {% set current_condition = listing.condition if listing else 'Б/у' %}
+      <option {% if current_condition == 'Новое' %}selected{% endif %}>Новое</option>
+      <option {% if current_condition == 'Б/у' %}selected{% endif %}>Б/у</option>
+    </select>
+  </label>
+
+  <div class="two">
+    <label>
+      Категория Avito
+      <input name="avito_category" placeholder="Например: Личные вещи" value="{{ listing.avito_category if listing and listing.avito_category else '' }}">
+    </label>
+    <label>
+      Категория Kufar
+      <input name="kufar_category" placeholder="Код/название из инструкции Куфара" value="{{ listing.kufar_category if listing and listing.kufar_category else '' }}">
+    </label>
+  </div>
+
+  <label>
+    Регион Kufar
+    <input name="kufar_region" placeholder="Код/название региона Куфара" value="{{ listing.kufar_region if listing and listing.kufar_region else '' }}">
+  </label>
+
+  <label>
+    Фото
+    <input name="images" type="file" multiple accept="image/png,image/jpeg,image/webp">
+  </label>
+
+  {% if listing and listing.images %}
+    <div class="preview-list">
+      {% for image in listing.images %}
+        <img src="{{ image.image_path }}" alt="Фото объявления">
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="checks">
+    <label><input type="checkbox" name="is_active" {% if not listing or listing.is_active %}checked{% endif %}> Активно</label>
+    <label><input type="checkbox" name="export_to_avito" {% if not listing or listing.export_to_avito %}checked{% endif %}> Выгружать на Avito</label>
+    <label><input type="checkbox" name="export_to_kufar" {% if not listing or listing.export_to_kufar %}checked{% endif %}> Выгружать на Kufar</label>
+  </div>
+
+  <div class="actions-line">
+    <button class="button" type="submit">Сохранить</button>
+    <a class="button secondary" href="{{ url_for('admin_listings') }}">Назад</a>
+  </div>
+</form>
+{% endblock %}

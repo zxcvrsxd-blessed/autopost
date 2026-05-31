@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Объявления</h1>
+    <p>Создаёшь объявление здесь — оно попадает в XML-фиды для площадок.</p>
+  </div>
+  <a class="button" href="{{ url_for('create_listing') }}">+ Добавить</a>
+</div>
+
+{% if not listings %}
+  <div class="empty">Пока объявлений нет.</div>
+{% endif %}
+
+<div class="grid">
+  {% for listing in listings %}
+    <article class="card">
+      <div class="image-row">
+        {% if listing.images %}
+          <img src="{{ listing.images[0].image_path }}" alt="{{ listing.title }}">
+        {% else %}
+          <div class="no-image">Нет фото</div>
+        {% endif %}
+      </div>
+
+      <h2>{{ listing.title }}</h2>
+      <p class="price">{{ listing.price }} {{ listing.currency }}</p>
+      <p class="muted">{{ listing.city }} · {{ listing.condition }}</p>
+      <p>{{ listing.description[:120] }}{% if listing.description|length > 120 %}...{% endif %}</p>
+
+      <div class="badges">
+        {% if listing.is_active %}<span class="badge ok">активно</span>{% else %}<span class="badge off">выключено</span>{% endif %}
+        {% if listing.export_to_avito %}<span class="badge">Avito</span>{% endif %}
+        {% if listing.export_to_kufar %}<span class="badge">Kufar</span>{% endif %}
+      </div>
+
+      <div class="actions">
+        <a class="small" href="{{ url_for('edit_listing', listing_id=listing.id) }}">Редактировать</a>
+        <form method="post" action="{{ url_for('toggle_listing', listing_id=listing.id) }}">
+          <button class="small" type="submit">Вкл/выкл</button>
+        </form>
+        <form method="post" action="{{ url_for('delete_listing', listing_id=listing.id) }}" onsubmit="return confirm('Удалить объявление?')">
+          <button class="small danger" type="submit">Удалить</button>
+        </form>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}
